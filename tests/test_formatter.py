@@ -36,6 +36,14 @@ class TestFormatter(unittest.TestCase):
         json_text = format_json({"ok": True})
         self.assertIn('"ok": true', json_text)
 
+    def test_markdown_newlines_stay_in_one_row(self) -> None:
+        md = format_markdown_table(["First\r\nlast", "Count"], [["a\rb\nc|d", 3]])
+        self.assertEqual(md.splitlines(), [
+            "| First<br>last | Count |",
+            "| --- | --- |",
+            r"| a<br>b<br>c\|d | 3 |",
+        ])
+
     def test_format_markdown_table_escapes_pipes(self) -> None:
         md = format_markdown_table(["Name|Type", "Count"], [["a|b", 3]])
         self.assertIn("| Name\\|Type | Count |", md)

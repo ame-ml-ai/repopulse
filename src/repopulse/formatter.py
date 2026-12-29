@@ -45,12 +45,13 @@ def format_table(headers: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
 
 def format_markdown_table(headers: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
     """Render a GitHub-Flavored Markdown table."""
-    header_line = "| " + " | ".join(str(h).replace("|", r"\|") for h in headers) + " |"
+    def escape_cell(value: Any) -> str:
+        text = str(value).replace("|", r"\|")
+        return text.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>")
+
+    header_line = "| " + " | ".join(map(escape_cell, headers)) + " |"
     divider_line = "| " + " | ".join("---" for _ in headers) + " |"
-    body_lines = [
-        "| " + " | ".join(str(cell).replace("|", r"\|") for cell in row) + " |"
-        for row in rows
-    ]
+    body_lines = ["| " + " | ".join(map(escape_cell, row)) + " |" for row in rows]
     return "\n".join([header_line, divider_line, *body_lines])
 
 
